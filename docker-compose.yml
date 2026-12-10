@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - '127.0.0.1:20370:20370'
+    volumes:
+      - runtime-data:/var/lib/warmhold
+volumes:
+  runtime-data:

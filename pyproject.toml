@@ -1,0 +1,6 @@
+[project]
+name = "warmhold"
+version = "0.1.0"
+description = "Local prewarm observation and GPU slot desk"
+requires-python = ">=3.11"
+dependencies = []

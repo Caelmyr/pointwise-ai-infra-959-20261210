@@ -1,0 +1,8 @@
+{
+  "id": "withdraw-1",
+  "job": "vision",
+  "window": "early",
+  "mode": "transfer",
+  "next_attempt": "try-2",
+  "destination": "indigo"
+}

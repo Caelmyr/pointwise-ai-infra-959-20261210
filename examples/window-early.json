@@ -1,0 +1,6 @@
+{
+  "name": "early",
+  "horizon": 4,
+  "threshold": "3/10",
+  "minimum": 8
+}

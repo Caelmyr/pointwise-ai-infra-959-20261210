@@ -1,0 +1,10 @@
+{
+  "name": "vision-r4",
+  "memory": 8,
+  "total_pages": 4,
+  "weights": [
+    "2",
+    "-1/2"
+  ],
+  "intercept": "1/4"
+}

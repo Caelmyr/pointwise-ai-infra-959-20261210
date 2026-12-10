@@ -1,0 +1,50 @@
+[
+  {
+    "id": "past-0",
+    "start": 27,
+    "end": 31,
+    "outcome": "ready"
+  },
+  {
+    "id": "past-1",
+    "start": 127,
+    "end": 131,
+    "outcome": "ready"
+  },
+  {
+    "id": "past-2",
+    "start": 227,
+    "end": 235,
+    "outcome": "ready"
+  },
+  {
+    "id": "past-3",
+    "start": 327,
+    "end": 335,
+    "outcome": "ready"
+  },
+  {
+    "id": "past-4",
+    "start": 427,
+    "end": 429,
+    "outcome": "revoked"
+  },
+  {
+    "id": "past-5",
+    "start": 527,
+    "end": 529,
+    "outcome": "revoked"
+  },
+  {
+    "id": "past-6",
+    "start": 627,
+    "end": 633,
+    "outcome": "watch-stop"
+  },
+  {
+    "id": "past-7",
+    "start": 727,
+    "end": 733,
+    "outcome": "watch-stop"
+  }
+]
