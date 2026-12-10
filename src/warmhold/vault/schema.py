@@ -33,6 +33,10 @@ DDL = (
     '''CREATE TABLE IF NOT EXISTS reports (
         name TEXT PRIMARY KEY, attempt TEXT NOT NULL REFERENCES attempts(name),
         phase TEXT NOT NULL, payload TEXT NOT NULL)''',
+    '''CREATE TABLE IF NOT EXISTS receipt_dispositions (
+        report TEXT PRIMARY KEY, attempt TEXT NOT NULL REFERENCES attempts(name),
+        reason TEXT NOT NULL, payload TEXT NOT NULL, detail TEXT NOT NULL,
+        journal_sequence INTEGER)''',
     '''CREATE TABLE IF NOT EXISTS mounts (
         job TEXT PRIMARY KEY REFERENCES jobs(name), report TEXT NOT NULL REFERENCES reports(name),
         attempt TEXT NOT NULL REFERENCES attempts(name), build TEXT NOT NULL REFERENCES builds(name),
@@ -44,6 +48,7 @@ DDL = (
     'CREATE INDEX IF NOT EXISTS attempts_job ON attempts(job,name)',
     'CREATE INDEX IF NOT EXISTS queue_pending ON queue(next,serial)',
     'CREATE INDEX IF NOT EXISTS changes_subject ON changes(subject,sequence)',
+    'CREATE INDEX IF NOT EXISTS receipt_disp_attempt ON receipt_dispositions(attempt)',
 )
 
 

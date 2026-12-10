@@ -1,0 +1,50 @@
+[
+  {
+    "id": "normal-ready-0",
+    "start": 1000,
+    "end": 1004,
+    "outcome": "ready"
+  },
+  {
+    "id": "normal-ready-1",
+    "start": 2000,
+    "end": 2004,
+    "outcome": "ready"
+  },
+  {
+    "id": "normal-ready-2",
+    "start": 3000,
+    "end": 3004,
+    "outcome": "ready"
+  },
+  {
+    "id": "normal-ready-3",
+    "start": 4000,
+    "end": 4004,
+    "outcome": "ready"
+  },
+  {
+    "id": "normal-ready-4",
+    "start": 5000,
+    "end": 5004,
+    "outcome": "ready"
+  },
+  {
+    "id": "normal-ready-5",
+    "start": 6000,
+    "end": 6004,
+    "outcome": "ready"
+  },
+  {
+    "id": "normal-late-0",
+    "start": 9000,
+    "end": 9008,
+    "outcome": "ready"
+  },
+  {
+    "id": "normal-late-1",
+    "start": 10000,
+    "end": 10008,
+    "outcome": "ready"
+  }
+]

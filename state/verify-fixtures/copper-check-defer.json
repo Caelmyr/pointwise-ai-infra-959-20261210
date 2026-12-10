@@ -1,0 +1,6 @@
+{
+  "id": "copper-check-defer",
+  "job": "copper-check",
+  "window": "early",
+  "mode": "defer"
+}

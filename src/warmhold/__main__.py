@@ -13,10 +13,12 @@ from .workbench import benchmark, demonstration, fuzz
 PORT = 20370
 ONE_ARGUMENT = ('slot-history', 'build', 'probes', 'inventory', 'seal', 'report', 'job', 'show-handback',
                 'receipt', 'receipts', 'mount', 'route', 'lease-history', 'export-observations',
-                'signed-report', 'mount-history', 'build-receipts', 'queue-position')
+                'signed-report', 'mount-history', 'build-receipts', 'queue-position', 'disposition',
+                'receipt-disposition')
 WITH_FILE = ('probe-batch', 'observer-checklist', 'review-schedule', 'invoke-batch', 'verify-probes',
              'check-snapshot', 'observer-gaps', 'verify-report', 'review-probe')
-JSON_BODY = ('add-slot', 'add-build', 'open-window', 'launch', 'handback', 'dispatch', 'receive-ready')
+JSON_BODY = ('add-slot', 'add-build', 'open-window', 'launch', 'handback', 'dispatch', 'receive-ready',
+             'triage', 'resolve')
 
 
 def json_file(path):
@@ -70,6 +72,19 @@ def parser():
     compare = commands.add_parser('compare')
     compare.add_argument('left')
     compare.add_argument('right')
+    diagnose = commands.add_parser('diagnose')
+    diagnose.add_argument('name')
+    diagnose.add_argument('--age', type=int, default=None)
+    diagnosis_alias = commands.add_parser('diagnosis')
+    diagnosis_alias.add_argument('name')
+    diagnosis_alias.add_argument('--age', type=int, default=None)
+    compare_diagnosis = commands.add_parser('compare-diagnosis')
+    compare_diagnosis.add_argument('left')
+    compare_diagnosis.add_argument('right')
+    dispositions = commands.add_parser('dispositions')
+    dispositions.add_argument('--attempt', default=None)
+    receipt_dispositions = commands.add_parser('receipt-dispositions')
+    receipt_dispositions.add_argument('--attempt', default=None)
     stages = commands.add_parser('progress')
     stages.add_argument('name')
     stages.add_argument('pages', type=int)

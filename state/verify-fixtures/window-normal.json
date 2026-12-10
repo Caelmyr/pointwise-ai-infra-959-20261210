@@ -1,0 +1,6 @@
+{
+  "name": "normal",
+  "horizon": 4,
+  "threshold": "3/10",
+  "minimum": 4
+}

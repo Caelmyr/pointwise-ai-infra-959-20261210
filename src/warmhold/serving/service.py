@@ -14,18 +14,86 @@ def received(desk, name):
     return dict(report=json.loads(row['payload']), phase=row['phase'])
 
 
+def attempt_in_service(process, work):
+    """A receipt is routable only for the job's current active attempt."""
+    return work['active'] == process.name and process.phase in ('warming', 'mounted')
+
+
+def quarantine_stale_receipt(desk, observation, process, work):
+    """Preserve a valid receipt whose attempt has left the service path.
+
+    The receipt is kept in the durable disposition ledger (queryable after a
+    restart) but is never inserted into ``reports`` and can never be mounted,
+    so a late ready reply for a retired/handed-back attempt cannot restore a
+    prediction route.
+    """
+    state = dict(attempt_phase=process.phase, job_phase=work['phase'],
+                 job_active=work['active'], slot=process.slot, epoch=process.epoch)
+    detail = dict(report=observation.as_dict(), reason='stale-attempt-out-of-service',
+                  boundary='delivery-after-handback', service_state=state,
+                  message=(f"attempt {process.name} is phase {process.phase} and is no "
+                           f"longer the active attempt of job {work['name']} "
+                           f"(active={work['active']}); receipt retained for audit but "
+                           'excluded from publication and routing'))
+    sequence = desk.record('receipt-disposition', observation.attempt, detail)
+    desk.sql('INSERT INTO receipt_dispositions(report,attempt,reason,payload,detail,journal_sequence) '
+             'VALUES(?,?,?,?,?,?)',
+             (observation.id, observation.attempt, 'stale-attempt-out-of-service',
+              canonical(observation.as_dict()), canonical(detail), sequence))
+    return dict(report=observation.as_dict(), phase='quarantined', duplicate=False,
+                disposition='quarantined-stale', publishable=False,
+                reason='stale-attempt-out-of-service', detail=detail,
+                decision_sequence=sequence)
+
+
+def disposition_row(row):
+    return dict(report=json.loads(row['payload']), attempt=row['attempt'], reason=row['reason'],
+                detail=json.loads(row['detail']), journal_sequence=row['journal_sequence'])
+
+
+def disposition(desk, name):
+    token(name, 'disposition')
+    row = desk.one('SELECT report,attempt,reason,payload,detail,journal_sequence '
+                   'FROM receipt_dispositions WHERE report=?', (name,),
+                   missing=f'receipt {name} has no retained disposition')
+    return disposition_row(row)
+
+
+def dispositions(desk, attempt=None):
+    if attempt is not None:
+        token(attempt, 'attempt')
+        rows = desk.all('SELECT report,attempt,reason,payload,detail,journal_sequence '
+                       'FROM receipt_dispositions WHERE attempt=? ORDER BY rowid', (attempt,))
+    else:
+        rows = desk.all('SELECT report,attempt,reason,payload,detail,journal_sequence '
+                        'FROM receipt_dispositions ORDER BY rowid')
+    return dict(dispositions=[disposition_row(row) for row in rows], count=len(rows))
+
+
 def accept(desk, body):
     observation = WorkerReport.parse(body)
     prior = desk.one('SELECT phase,payload FROM reports WHERE name=?', (observation.id,))
     if prior is not None:
         if json.loads(prior['payload']) != observation.as_dict():
             raise StateConflict(f'report {observation.id} already represents another receipt')
-        return dict(report=observation.as_dict(), phase=prior['phase'], duplicate=True)
-    check_worker(desk, observation)
+        return dict(report=observation.as_dict(), phase=prior['phase'], duplicate=True,
+                    disposition='accepted')
+    kept = desk.one('SELECT payload FROM receipt_dispositions WHERE report=?', (observation.id,))
+    if kept is not None:
+        if json.loads(kept['payload']) != observation.as_dict():
+            raise StateConflict(f'disposed receipt {observation.id} was re-delivered differently')
+        saved = disposition(desk, observation.id)
+        return dict(report=observation.as_dict(), phase='quarantined', duplicate=True,
+                    disposition='quarantined-stale', publishable=False,
+                    reason=saved['reason'], detail=saved['detail'])
+    process, work = check_worker(desk, observation)
+    if not attempt_in_service(process, work):
+        return quarantine_stale_receipt(desk, observation, process, work)
     desk.sql("INSERT INTO reports(name,attempt,phase,payload) VALUES(?,?,'received',?)",
              (observation.id, observation.attempt, canonical(observation.as_dict())))
     desk.record('worker-ready', observation.attempt, observation.as_dict())
-    return dict(report=observation.as_dict(), phase='received', duplicate=False)
+    return dict(report=observation.as_dict(), phase='received', duplicate=False,
+                disposition='accepted')
 
 
 def mount(desk, name):

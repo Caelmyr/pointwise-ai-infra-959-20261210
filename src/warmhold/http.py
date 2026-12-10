@@ -16,6 +16,13 @@ READS = {
     '/models': ('models', (), ('build',)),
     '/queue': ('queue', (), ()),
     '/receipt': ('receipt', ('name',), ()),
+    '/diagnose': ('diagnose', ('name',), ('age',)),
+    '/diagnosis': ('diagnosis', ('name',), ('age',)),
+    '/compare-diagnosis': ('compare-diagnosis', ('left', 'right'), ()),
+    '/disposition': ('disposition', ('name',), ()),
+    '/dispositions': ('dispositions', (), ('attempt',)),
+    '/receipt-disposition': ('receipt-disposition', ('name',), ()),
+    '/receipt-dispositions': ('receipt-dispositions', (), ('attempt',)),
 }
 WRITES = {
     '/slots': ('add-slot', None),
@@ -25,6 +32,8 @@ WRITES = {
     '/seal': ('seal', ('name',)),
     '/launch': ('launch', None),
     '/handback': ('handback', None),
+    '/triage': ('triage', None),
+    '/resolve': ('resolve', None),
     '/dispatch': ('dispatch', None),
     '/ready': ('receive-ready', None),
     '/mount': ('mount', ('name',)),

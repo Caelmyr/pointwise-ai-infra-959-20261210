@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 
 from .artifacts import service as builds
+from .diagnosis import service as diagnosis
 from .fleet import service as fleet
 from .scheduler import service as scheduling
 from .serving import service as serving
@@ -43,6 +44,15 @@ ACTION = {
     'seal': Action(windows.seal, True),
     'report': Action(windows.summary),
     'compare': Action(windows.compare),
+    'diagnose': Action(diagnosis.diagnose),
+    'diagnosis': Action(diagnosis.diagnose),
+    'compare-diagnosis': Action(diagnosis.compare_diagnosis),
+    'triage': Action(diagnosis.triage, True),
+    'resolve': Action(diagnosis.triage, True),
+    'disposition': Action(serving.disposition),
+    'dispositions': Action(serving.dispositions),
+    'receipt-disposition': Action(serving.disposition),
+    'receipt-dispositions': Action(serving.dispositions),
     'launch': Action(scheduling.launch, True),
     'progress': Action(scheduling.progress, True),
     'job': Action(scheduling.details),
